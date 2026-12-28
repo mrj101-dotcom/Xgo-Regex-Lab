@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xgo Regex Lab v1000.0</title>
+<meta name="description" content="Test regular expressions locally in your browser. Highlight matches, inspect groups, and read a plain-English explanation. No network, no uploads.">
+<style>
+:root{
+  --bg:#070b0a; --panel:#0d1512; --panel2:#101c17; --line:#1e3329;
+  --text:#e8f5ee; --muted:#9db8a9; --accent:#35e08a; --accent2:#ffd166;
+  --danger:#ff7a7a; --mark:#14532d; --marktext:#d9ffe8; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+/* Left scrolling icon rail */
+.rail{position:fixed;inset:0 auto 0 0;width:60px;background:#050807;
+  border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;
+  padding:10px 6px;z-index:10;scrollbar-width:thin}
+.rail .brand{font-weight:800;color:var(--accent);text-align:center;
+  font-size:13px;letter-spacing:.5px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.rail button{background:none;border:1px solid transparent;border-radius:10px;
+  color:var(--muted);padding:8px 2px;display:flex;flex-direction:column;
+  align-items:center;gap:2px;font-size:10px;line-height:1.15;min-height:52px}
+.rail button .ico{font-size:19px;line-height:1;color:var(--text)}
+.rail button:hover,.rail button.active{border-color:var(--line);
+  background:var(--panel2);color:var(--accent)}
+.rail .spacer{flex:1}
+.rail .ver{font-size:9px;color:var(--muted);text-align:center;padding-top:8px;
+  border-top:1px solid var(--line);word-break:break-word}
+
+main{margin-left:60px;padding:16px 14px 48px;max-width:1020px}
+header.top{padding:6px 2px 14px}
+h1{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:.2px}
+h1 .x{color:var(--accent)}
+.tag{color:var(--muted);margin:0;max-width:70ch}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;
+  padding:3px 10px;font-size:12px;color:var(--muted)}
+.badge b{color:var(--accent);font-weight:700}
+section.card{background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin:0 0 16px;scroll-margin-top:12px}
+h2{font-size:18px;margin:0 0 4px}
+h2 .n{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+label.lbl{display:block;font-size:12px;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);margin:14px 0 6px}
+label.lbl:first-of-type{margin-top:0}
+input[type=text],textarea{width:100%;background:#050807;border:1px solid var(--line);
+  border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{resize:vertical;min-height:110px;white-space:pre-wrap;word-break:break-word}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);outline:none}
+.pattern-row{display:flex;gap:8px;align-items:stretch}
+.pattern-row .slash{display:flex;align-items:center;color:var(--accent);
+  font-size:20px;font-weight:800}
+.pattern-row input{flex:1;min-width:0}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.flag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  background:#050807;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+.flag input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.flag.on{border-color:var(--accent);color:var(--accent)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;min-height:44px;color:var(--text)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#04150b;border-color:var(--accent);font-weight:800}
+.btn.warnbtn{border-color:#5a3a1a;color:var(--accent2)}
+.btn:active{transform:translateY(1px)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.preset{text-align:left;background:#050807;border:1px solid var(--line);
+  border-radius:12px;padding:12px;min-height:64px}
+.preset:hover,.preset.active{border-color:var(--accent)}
+.preset b{display:block;color:var(--accent);font-size:14px}
+.preset span{display:block;color:var(--muted);font-size:12px;margin-top:2px;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}
+.stat{background:#050807;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .v{font-size:22px;font-weight:800;color:var(--accent);line-height:1.1}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.msg{border-radius:10px;padding:11px 12px;margin-top:12px;display:none;word-break:break-word}
+.msg.show{display:block}
+.msg.err{background:#2a0f0f;border:1px solid #6b2222;color:#ffd7d7}
+.msg.warn{background:#2a2008;border:1px solid #6b5518;color:#ffe9b0}
+.msg.ok{background:#0a2417;border:1px solid #1e5c3a;color:#c9ffe0}
+.out{background:#050807;border:1px solid var(--line);border-radius:12px;
+  padding:12px;white-space:pre-wrap;word-break:break-word;min-height:56px;overflow-x:auto}
+.out mark{background:var(--mark);color:var(--marktext);border-radius:4px;
+  padding:0 2px;outline:1px solid #2c7a4b}
+.out .empty{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;
+  vertical-align:top;word-break:break-word}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+td.idx{color:var(--accent);font-weight:700;white-space:nowrap}
+.groups{color:var(--muted);font-size:12px}
+.groups b{color:var(--accent2);font-weight:700}
+.explain{list-style:none;margin:0;padding:0}
+.explain li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);
+  align-items:baseline}
+.explain li:last-child{border-bottom:none}
+.tok{flex:0 0 auto;background:#050807;border:1px solid var(--line);border-radius:8px;
+  padding:2px 8px;color:var(--accent2);font-weight:700;max-width:45%;word-break:break-all}
+.explain .mean{color:var(--text);min-width:0}
+pre.code{background:#050807;border:1px solid var(--line);border-radius:12px;
+  padding:12px;overflow-x:auto;margin:0;white-space:pre;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}main{padding:24px 24px 56px}h1{font-size:34px}}
+ul.limits{margin:0;padding-left:20px;color:var(--muted)}
+ul.limits li{margin:6px 0}
+ul.limits b{color:var(--text)}
+footer{color:var(--muted);font-size:12px;padding:4px 2px}
+.count{float:right;color:var(--muted);font-size:12px;text-transform:none;letter-spacing:0}
+@media(max-width:380px){.rail{width:52px}main{margin-left:52px;padding:12px 10px 40px}h1{font-size:22px}}
+/* Xgo SpaceX-Watch style pass: 3D watermark + spacey buttons + smaller clearer font */
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif!important;font-size:15.5px!important;font-weight:500;line-height:1.55!important;letter-spacing:.015em;color:#f8fbff}
+@media(max-width:640px){body{font-size:15px!important}}
+header,header.top,.hero{position:relative;overflow:hidden;isolation:isolate}
+.xgo-watermark{position:absolute;left:50%;top:50%;width:clamp(250px,68vw,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;opacity:.30;transform:translate(-50%,-50%) perspective(700px) rotateX(12deg) rotateY(-14deg);filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(34,211,238,.55));-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%);mask-image:radial-gradient(circle,#000 55%,transparent 72%);pointer-events:none;z-index:0;animation:xgoFloat 8s ease-in-out infinite}
+@media(max-width:640px){.xgo-watermark{width:min(330px,86vw);opacity:.27}}
+@keyframes xgoFloat{0%,100%{transform:translate(-50%,-52%) perspective(700px) rotateX(12deg) rotateY(-14deg)}50%{transform:translate(-50%,-47%) perspective(700px) rotateX(8deg) rotateY(-6deg) scale(1.03)}}
+header>*{position:relative;z-index:2}
+h1{text-shadow:0 3px 14px rgba(0,0,0,.9),0 0 22px rgba(34,211,238,.35)}
+nav.rail,.rail{perspective:520px}
+nav.rail button,.rail button{position:relative;overflow:visible;color:#eaf6ff!important;font-size:11.5px!important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,10,.9);background:radial-gradient(1.5px 1.5px at 18% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 30%,#bae6fd 50%,transparent 51%),radial-gradient(1.2px 1.2px at 62% 78%,#f0abfc 50%,transparent 51%),linear-gradient(145deg,rgba(168,85,247,.42),rgba(34,211,238,.28) 45%,rgba(3,12,24,.96))!important;border:1px solid rgba(103,232,249,.65)!important;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(2,8,16,.85),0 4px 0 rgba(2,10,18,.95),0 9px 16px rgba(0,0,0,.5);transform-style:preserve-3d;transition:transform .22s cubic-bezier(.2,1.65,.35,1),box-shadow .22s;animation:railPopIn .48s cubic-bezier(.2,1.65,.35,1) backwards}
+@keyframes railPopIn{from{opacity:0;transform:translateY(12px) rotateX(-50deg) scale(.8)}60%{opacity:1;transform:translateY(-4px) rotateX(8deg) scale(1.07)}to{opacity:1;transform:none}}
+nav.rail button:hover,.rail button:hover,nav.rail button:focus-visible,.rail button:focus-visible{transform:translateY(-3px) rotateX(7deg) rotateY(-7deg) scale(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 0 rgba(2,10,18,.95),0 14px 22px rgba(0,0,0,.55),0 0 22px rgba(168,85,247,.65)}
+nav.rail button.on,.rail button.on,nav.rail button.active,.rail button.active{color:#fff!important;border-color:#fbbf24!important;transform:translateY(-2px) scale(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 rgba(2,10,18,.95),0 12px 20px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.55)}
+.xgo-diagram{background:rgba(3,12,24,.72);border:1px solid rgba(103,232,249,.4);border-radius:16px;padding:14px;margin:14px 0}
+.xgo-diagram svg{width:100%;height:auto;display:block}
+.xgo-diagram figcaption{font-size:13px;opacity:.9;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.xgo-watermark,nav.rail button,.rail button{animation:none!important;transition:none!important}}
+</style>
+<link rel="icon" type="image/webp" href="data:image/webp;base64,UklGRlgUAABXRUJQVlA4IEwUAACwXwCdASoAAQABPpVInkulpCKnpZOqKPASiWUA0E1Hu0NE/bmZ/8V3UPXJuCvNl56+nASsfUnZ8uE8N7JbrlxQHjt/h/9n/wPcD/mH9w/YD2ddHeZbzQGPSkkq1L1UTMm/J6gAgbbr4AIlOY5OA+DmP9+0o6bZu01/BBjxN8e637T/674ioNT4UdPUm6u85siU5ttIteMq3Mjrw6qDFBiZQ6PJLzihxd6O0BEexI0URPZzXMflf8XpazVMpIHZaXvfrIS022BlKBhiOmB74boXAt3wnUtm4BDJCWLJxG///73q2E0IFj8/LUUHMrnXxLbMZ8pE479QYkmz6zomco7PUHJ2ogFaL1fPLEEOn00SnG0IVPS5ZLhlANP5fCO7Ywmqy+l+OLG/+RCDxHRE7QjAmmlxZ7jWrGpOlnQ5xlTRibiVVHyzJLTCqa9AeOmS86zepRLWwTKDT8ewfSmys2NKOsU0mt4acsxvj9XYsqJFdRMW59NI2Z3qwCZy06kkuGwp2yXvCQ6Jj4UTp9OAjTPrjEBstCj1vpV3jpdg4u3v+vuAXL8uP8Jjxolu6LuCFORnQl4BR+tYmpUSGkvIjlN27d8ZXRcImuKij2dsp0iH0/s3ha3vR6zDrYO5r4H8X+sfhWcxOYJin1OiuAd5StJi48bU3yI0fEOyEqVITfBbmCwc7jyZatBi3lIg2SPNnjbnlG5dEbG37EUAqFH+Q+oC45sgQMlMQwtVIKTNgpK5hykAcWHE8tLPm77HAu3fXSYmxSyv0hfYsU1mCl2l5XgQ/sv3193XjvbQl9ix3+I5eBEMKz/pdlRWnG3iI6vnbBXpEr0qBAHQx8hhBdJrYhZga5EsFGFU6Tri7J+eB6Lq4hnwc3fuaoEE6eUPXFNtkmLm+qndHzKBJinMNrvw9/WXiQIiaolWPfzigVBaMtRzYP8RPwqa5fAaCegmVBQlBz+wbVS684jYPbEpUmGdys8oSs9yNQRyg+GOeJq19eZUfnqc76w0PKubi1l4Q2l5jCAZCBTQAAAA/vozyUSuIB0PeBSplBAiCR4P7xa0JkKJudYYbcC3iXsX3YG9sz0uTJVsDE4no9d1PPONmDha7Str7pYpOh60lNiuk6s9JaTZu37i+6DKWqGM/tk64tKGRSeB4sS3GwPdfTWGoIbnoB3gElpUQphiCqoMWndMHJ0QhjiLD8EbsfZeHrPDCwuynlITEUYg0GbecirJ8il67AglsaTK3opGkFY0YrfNlv1SIqPBs7btjCehu1ZPjY5UYLMxqNwSC1iwADzIA5D/45JbOBgGL20e72AaBSLw9WkJGqOvU3xzzdCvB9gEeYW6vhqUuvE3hDFFXwDMqGTztwMI4ID4pb/dfpGIqDWBdFzzbfCdcGIge1JjmczukImO39Mk4hYu3EmGRs8UbkH0oDR/iDRDVSp7igSmJLmWI9P0MzFwDTGuQ7/v1K7WWhJV71rjxmODuuWxPq88sVRgoyiZ/6ttKIEh2kOJ4Q5jlDSXLNPdIT2E2MnFDOrGKtSKJC5cGlABAiDNxpfr+Cdl20mkGVRiQLb2fi4ZwNLse49/VlPJk32W6ph5ZE/A4CjihvMRWScd6i1Z/ypiMOg6a2v43vUxUVfpqtYeAFGLnoWn5aPcCb8Mgc7z8B1wCoXzRQf3Fb+yb0ZdwX0I4KEdVResTvRXOwlU4IVdr9FMGDt7MHg4BkzpMtnZgEyOGOn17aTcBkpGxJm8INCl/NDWITbRGUvA2ptWJUEautyKCkqNeDXdwDjPQ32H5CsxPVuSor8U0h6yAMcaLroKy0uiRQqarcpA/50e23YUTNeRGisE6jlOWV3GsT2xkSwyN/e5hCFdmR7mwSf+yyw5jmhwoUYWYIcGL0vNNpVHWLsQ99wumJ/C/ytr06zjNc/uIaB36nx+ihtrXztySAgyc1JmSS/xjiRzfZrzRWMuY1HFABJ/FuWBBomRFMS18H65TUWZc2jM62POahLFoLgcxvNkPqGshzPsHwLjU4y4K3Sqasxa+TCF2+Q3gi/8Ln45K2b6d0xtB+g3HNHpVD/N4Ko3S0dfSJF/59ReKu+5mQynchiYkbDzUxhlAn7F80TD/CyI1LQKVKFd2tsSx0xEXtKRn4e0r2htuNaqThX/nu/ScrPyS61wPi3AJP2ejRPi1SGL0lxZNw6PbJHd0DGXG9fHvGcWlxnaQOdcdw4bMp59EZ6wbsGmYF4Jv3fYdCp5Pfq/jIXTsx/T/8vTb8hNjdwqX/Vx+hYPIepDjmoZWT8TK1BCq4o/yHbqgKKJgIUo9+vIN2u9tlZ2uMSDCqu7gDQjoxq2H7TZkEO0rL1RIbxLiPIiu/55aQ2GJ4fJ9BkEJP9B6DNSTENS0aw6PN8U0ryIA5HHmnjnhiNEhriRw5gNYep1NYfnrDdsm9swvaME5B6dnpdMHq8K9rmBSWG6YnkjGYIVN8ach44gmUs808zNkvbX5iOC/w7PoMhaoN6Ln6ynH3LNERz60jRKiUq0M5ioYu2dF4ec7rBUkYp3QG6mvK0q15HMAwkCxAaWkND5FYhFxgMH7V8qtTkMAxn8+5uB5LYsInj9OUKQfsoHS7t9ppplMcTGx/HP6eR2/kDLzqUa1BzovoLA1G4HT5OvpvOHWfLFPDAPZV6V/fEruEw1o0AFpfEgG7iyPqjRrIejCCOPhHG0i7Q9RMZnjMkUUIvM5mN1Sqp/QMhD9w9WwxGCWNHK5l2U5uE/8xRevSHjqfJ7JlxGfk5WwUwsQi4hSM3iQcftc6lqw0y1VRjhwipxqHDZ4/s6Bs0u/HYSqBrh2yu0FlHzlpH7Av89av0Le0tE03L0kquzUzXZVoWccdoUm3Fku6KP7xNaPbunsCFB/ndJvJfVo+izkRDCXbbxJ37BZd/GL9Dq0wZODyUG69S56vb8A4rHKPY2rRySn6xh5VfMQDNRDtgPOpfxy+bTAMMKLY1/nioqgm3Q66Fnv2/5rtrfTDt6s9xZSYC4lavjtkjVKoFKzGcTNPLQByrgnUZpawggAhtM5wZgGyuX5t6YM3S8q95IicbmrUB52g3IcrYCNvNSoFx98B3TVdEp7PY8bSVch9JtKhI6XBJGqrnnFnUbLQHrCLAdLYLfM7S9WbXnhlJS9nTXUgVe1Exn790BxajltiK8SFxoB16fvHlF52nuGuuTXZUaNFBJd0VCc73goM9DSZzb8WhurVC8Gg2A/G9t5E++6CMiVra64Jy3h9bT0D/UMJpmPbG+2U1FGTGi89m1ilOOsv11nowiZ0rrBMIS9fKAoDo1M3yn9Fmm6jfswSRkYbAvpsp2D9TWctTzjhwOZFiL0T4O2kWpWxLMg07ZY1AlOhGcvxos+vvDe+BUrTb5j1q6+s8u6Rq5QTvkJ/3cDHgHznk9Ec9GVxhnFi09mGAewqCITu3KgqzE8BHk+hFnqCxkF5LlgPeRq2CUe3vWd2hDjZi+0UduBKihtf3CheCttZgWj0NS4FDPu93XF2qAlEHbXz7k/rweVEP4i1hjje3QYLBAXNiS15Xs7NxaJQYiZW+mbAIXGUAKBxGL6sY7CLLFSb5IG2AMFjidkQP6Lv0WiXa51s67pXPtnPdwEAg3f3HVj9zmP3ZKbowjEqVKAtFRNsiIM7HQac+igC3WKJYyBV9jvapUOqbg8lCOq//kvgXBzIUksqMyQ7kYQMg/9ndtSJJrK2KWqy6mnGYro/xEiRMkiCWGBHuv4Hjzka6Q4NPYPX+oUFTeMAEUTOuxi50L4rIFFXN+iG9p8tiS4yO+OjCxuYh6KvMzkbC1EVxmlzj1v30iVTf2R5WzAHSxT9NjeTf/lfmrh78iXu5bbT7Vn8nthqLD5h2rfacf8J9EfdXj3HHlJ0LHG440SMM6nGnIkZXTYKZojcwxR6P9zudj9hEFJzNurZA7gKRVKMgQaoYNgN8FG+yCEQCPOx8qqHnNNBz6ay7UkkkXgo97esfY2vtj1I1yHoaWjeFiHgzja/ik5A4MDqHPRyswI76N0mXEGoH02a7ZZRvTatyCqP/R9beTs3twUMX1rbyWtkkl/ge76/2F+ULNTMtI+izu05Ui69yENB/9oV0/EBB3W18tWEVGE8DJtwhnlwo64SNpPJevtUsyjr9f6nwFIjEsxMIucgCZAnjmFabRKubvQZIUb+VOdt1kQRRbkE73cuMxsAne3/6aWxcn9SahMNYJ7x2yOHkR/hY0gXuGwSjyT1+kA1tS0zPbu+QfjUYjpul7CLT7uNhT9e0U30Hu1M3e/+Q3kN5JKQ9VNRIkGRGnmF+f6zP7eM/xK8z2za+57iFfyNshSOrEMXsXrpaUkpeAvteOA7pQBFOzXQmVEipcfUsIbPXhW5cuNPRpO4nQ0G4ZJiCiBeljZWrXh2cocj2gaIvEEg8wzDzW7GE9avUxmrHXSSo4Akh1Hx0aN6dKCX9NMe9zhhYFsi4lliEuYP+RAy7CdCh3/0hSP6Tigziv1pDwzTouumoXxpHWnViwCpmxE2tjtHtFcc4d4M/rkn3vLxHtEMD932A2kNwhHzCjnMwLvPf/ufI080jHGPQPlrv3YnQA11KWh9YI4GzTSjwqoYTi42eMdZKmVZynUP9t0UWBdJ+QWBxg0Bj5+i1VbgTrP+uSrxYJEiKTK7/9XfYzoCoCywBmdbgKeE72gdbl6TQ3Osk8Djvh6hKXX5UtphbHoHYmy563teNQp6p06gYU7khM6386WEyL7PSLV5D5m/yA6uLbpqauHAiVigrIv8tW91hSU+tJkDZwEGveOH917niE8V1U2hKNvLWzfT3l5Q1W+5jNguLuxFXlzE7OzcPlmkrHTTKpn1TXNP5n1MgxXzBzTLb1HOjchm2ZI/jnqyOL8I4o7/tYHUSozHUIC5pjWScDCA9fb7P4LTfLPEv32E/agC0l6qhBrH7nnBpC/UIT1nq/F1WxXxQKa+HmktMOapfjj+0wnf3Akh5IT+/DUbRBX2pS860ZRs2C7sBTB73CS7EuUHBVyUQhqeuCgiR/F1sIX4Uil1wP5KTFIK5ZYTfdWLIQRVL50+v34/NZV0TDdlhaT+FMIqhNXupcEFTJf2SK/p6maBj0Q1y5jYbZmHNQ0o0ljv+f80xOsXGlMrvSZUBMmm1G83D/QdvzQ8X01SuqgLKu6PjzYdIVzbqiIbfUA48i2AonwWujZIuWxdqnEYTDNs5leSmqiY2KK5HqeEqpb6+p31GhAN7/ihvGW5Is1omXnh1vOHzxGpM2D/HdtTYIwNBrXdgF7MlEPlaEzi7nJ8Ou6A8bzAQz2mDn1f9ZD/n+83PKmvrJ+uCp5rB+407e8RfukMF8jkp5Koft2C9e4wNeSn55pxWQ4KGjTmZSz0jixdAy/pcomb97v9WCk3fPzmUYg+oWJj48gLGE+Hx6DQyPpD0IRdZDoa5LxmgDndD7tjGWRDphlXaVzZkK4r0kNHjjnnpgdVOkLd8NRiogP9opVTnm9g4zU4XQGIUiFt9a0uG37ANiBK+KX8TxJdc/NAX8FoDL70qKY51zZt7f2N5hnn/Udmc3z0ab3rDKMyEK1aRBUEkPi0dbYHLjwTxzS2sfH+HGzeJWV1sc+lurztND3n94E9SN3sAYsW8EySWHRfimXt2kN9wECyh/Vm8WJrMQnrjmFovo1VyGdNA+a1JL+8ohJutXrLHBtlZIx+zQIpkazDFQJ2m2HuGTPcSLY91OTPjC/qoLnD/2ojziakMsBpV4O2KDZ32fRgTzhgsOqhHPxKXr6DEEDu1NR5AxWbjQTeVV19NGQ//kE/RQOyRggM/vV8hZCvIEdyLo/1qjcrZThCn1NmkWtKrwbsbyBYQCF9Naq1CRKCFOqktrcWVgdN7YCE91sI3K6aPwjUAz+uxMEs8RXmvBr7xhM7w1fogTsG1KDn/y27baYd0mOb0oqFk5Gww9JSTIda4bRUDemRb2zeAOFML+0SFcmRBDdGVXZ2U+kkm7MDNrbRloEiOtU13uoDLTzsbmgkddGclgmWcnB5Gz7ai6WRJe3DYSkkOufhPHwn4K1cVFWgl3tI4CvYu6hiFuogrQRuUdKLtcO+lmYVu0ay2TrnVLDcvqhoff1v5NPuuq0Pq1K42jHjnR5N66Q1QiOBSvP9tKWbN/nBECe0mbcNnNafvTIy5qvovXr7OxKVYczY75XdWfZZM7Krs/u53RIwv331TuWYUpMMh0hkE+ZBxYs0zSMe/GogIt71x1JzUZIBRZoN0BaXY0AA2mfEXuoEm+8uu4/CA9jrZBVvR68lJw8kuFwEueJpamNU9tu2/47oFX76vEiB54IHuum1nRUBANQtyeCnqWqukg/4ApYWN4BOWb97l30zjCkTmi70U919V9/vfo02hcD3Rq3yGD1uJoBSQKsEZUEF3T+ddthBq8DlD7fCa1STEaQv/RYhTDRtgRrR8I5wFtetCP13YSwYYwE3aORw2QoUpx6OFuneRDjY7X+9vbzWu2948pBagHVFWUTJqXkLqOKYGsMabNnk+Vep0rkmVG7k2AWSXKXEekllSh9p3q5sGeeMVNWOHx+kSJfW77uvkWP/GSblQ+dSPn+wL6AApC83HgBYjzCiPID+yf0TZXX2lyw3GOurDlV/yKSPsZdsXj0FnTaorsk7Wfflof6U23yQ0WRmvUEGOTkW0+qteZGZZ10n/HxVcDdLcWcjmUyT7T4Yk05wNyu6sS8PWBnxvX+uN7Jb1Wk5mu6jP84TIlinGCe4cj7quT0Su/d9neDPxt/XYxlfUkRYCoOFgy2pK0k8D3shWfBrPOV/B4dyUcXh72ShhJ1fIYsu4KdJnI8oWu0jWSd81CIkARB1Ex8XJuQfMNisDKY4rw5TZk8KnxJ1q8M44gmA1w7fLroRosCLRvE6pL6OhFdVR1ytYshxOXhEh7NoCGgC0cNwAv2QJWk3IAAAA=">
+</head>
+<body>
+
+<nav class="rail" aria-label="Sections">
+  <div class="brand">XGO</div>
+  <button type="button" data-go="lab" class="active"><span class="ico">⌗</span>Lab</button>
+  <button type="button" data-go="presets"><span class="ico">▦</span>Presets</button>
+  <button type="button" data-go="matches"><span class="ico">◎</span>Matches</button>
+  <button type="button" data-go="explain"><span class="ico">≡</span>Explain</button>
+  <button type="button" data-go="replace"><span class="ico">⇄</span>Replace</button>
+  <button type="button" data-go="snippets"><span class="ico">&lt;/&gt;</span>Code</button>
+  <button type="button" data-go="limits"><span class="ico">⚑</span>Limits</button>
+  <div class="spacer"></div>
+  <button type="button" id="railTop"><span class="ico">↑</span>Top</button>
+  <div class="ver">v1000.0</div>
+</nav>
+
+<main>
+<header class="top" id="top"><img class="xgo-watermark" src="data:image/webp;base64,UklGRlgUAABXRUJQVlA4IEwUAACwXwCdASoAAQABPpVInkulpCKnpZOqKPASiWUA0E1Hu0NE/bmZ/8V3UPXJuCvNl56+nASsfUnZ8uE8N7JbrlxQHjt/h/9n/wPcD/mH9w/YD2ddHeZbzQGPSkkq1L1UTMm/J6gAgbbr4AIlOY5OA+DmP9+0o6bZu01/BBjxN8e637T/674ioNT4UdPUm6u85siU5ttIteMq3Mjrw6qDFBiZQ6PJLzihxd6O0BEexI0URPZzXMflf8XpazVMpIHZaXvfrIS022BlKBhiOmB74boXAt3wnUtm4BDJCWLJxG///73q2E0IFj8/LUUHMrnXxLbMZ8pE479QYkmz6zomco7PUHJ2ogFaL1fPLEEOn00SnG0IVPS5ZLhlANP5fCO7Ywmqy+l+OLG/+RCDxHRE7QjAmmlxZ7jWrGpOlnQ5xlTRibiVVHyzJLTCqa9AeOmS86zepRLWwTKDT8ewfSmys2NKOsU0mt4acsxvj9XYsqJFdRMW59NI2Z3qwCZy06kkuGwp2yXvCQ6Jj4UTp9OAjTPrjEBstCj1vpV3jpdg4u3v+vuAXL8uP8Jjxolu6LuCFORnQl4BR+tYmpUSGkvIjlN27d8ZXRcImuKij2dsp0iH0/s3ha3vR6zDrYO5r4H8X+sfhWcxOYJin1OiuAd5StJi48bU3yI0fEOyEqVITfBbmCwc7jyZatBi3lIg2SPNnjbnlG5dEbG37EUAqFH+Q+oC45sgQMlMQwtVIKTNgpK5hykAcWHE8tLPm77HAu3fXSYmxSyv0hfYsU1mCl2l5XgQ/sv3193XjvbQl9ix3+I5eBEMKz/pdlRWnG3iI6vnbBXpEr0qBAHQx8hhBdJrYhZga5EsFGFU6Tri7J+eB6Lq4hnwc3fuaoEE6eUPXFNtkmLm+qndHzKBJinMNrvw9/WXiQIiaolWPfzigVBaMtRzYP8RPwqa5fAaCegmVBQlBz+wbVS684jYPbEpUmGdys8oSs9yNQRyg+GOeJq19eZUfnqc76w0PKubi1l4Q2l5jCAZCBTQAAAA/vozyUSuIB0PeBSplBAiCR4P7xa0JkKJudYYbcC3iXsX3YG9sz0uTJVsDE4no9d1PPONmDha7Str7pYpOh60lNiuk6s9JaTZu37i+6DKWqGM/tk64tKGRSeB4sS3GwPdfTWGoIbnoB3gElpUQphiCqoMWndMHJ0QhjiLD8EbsfZeHrPDCwuynlITEUYg0GbecirJ8il67AglsaTK3opGkFY0YrfNlv1SIqPBs7btjCehu1ZPjY5UYLMxqNwSC1iwADzIA5D/45JbOBgGL20e72AaBSLw9WkJGqOvU3xzzdCvB9gEeYW6vhqUuvE3hDFFXwDMqGTztwMI4ID4pb/dfpGIqDWBdFzzbfCdcGIge1JjmczukImO39Mk4hYu3EmGRs8UbkH0oDR/iDRDVSp7igSmJLmWI9P0MzFwDTGuQ7/v1K7WWhJV71rjxmODuuWxPq88sVRgoyiZ/6ttKIEh2kOJ4Q5jlDSXLNPdIT2E2MnFDOrGKtSKJC5cGlABAiDNxpfr+Cdl20mkGVRiQLb2fi4ZwNLse49/VlPJk32W6ph5ZE/A4CjihvMRWScd6i1Z/ypiMOg6a2v43vUxUVfpqtYeAFGLnoWn5aPcCb8Mgc7z8B1wCoXzRQf3Fb+yb0ZdwX0I4KEdVResTvRXOwlU4IVdr9FMGDt7MHg4BkzpMtnZgEyOGOn17aTcBkpGxJm8INCl/NDWITbRGUvA2ptWJUEautyKCkqNeDXdwDjPQ32H5CsxPVuSor8U0h6yAMcaLroKy0uiRQqarcpA/50e23YUTNeRGisE6jlOWV3GsT2xkSwyN/e5hCFdmR7mwSf+yyw5jmhwoUYWYIcGL0vNNpVHWLsQ99wumJ/C/ytr06zjNc/uIaB36nx+ihtrXztySAgyc1JmSS/xjiRzfZrzRWMuY1HFABJ/FuWBBomRFMS18H65TUWZc2jM62POahLFoLgcxvNkPqGshzPsHwLjU4y4K3Sqasxa+TCF2+Q3gi/8Ln45K2b6d0xtB+g3HNHpVD/N4Ko3S0dfSJF/59ReKu+5mQynchiYkbDzUxhlAn7F80TD/CyI1LQKVKFd2tsSx0xEXtKRn4e0r2htuNaqThX/nu/ScrPyS61wPi3AJP2ejRPi1SGL0lxZNw6PbJHd0DGXG9fHvGcWlxnaQOdcdw4bMp59EZ6wbsGmYF4Jv3fYdCp5Pfq/jIXTsx/T/8vTb8hNjdwqX/Vx+hYPIepDjmoZWT8TK1BCq4o/yHbqgKKJgIUo9+vIN2u9tlZ2uMSDCqu7gDQjoxq2H7TZkEO0rL1RIbxLiPIiu/55aQ2GJ4fJ9BkEJP9B6DNSTENS0aw6PN8U0ryIA5HHmnjnhiNEhriRw5gNYep1NYfnrDdsm9swvaME5B6dnpdMHq8K9rmBSWG6YnkjGYIVN8ach44gmUs808zNkvbX5iOC/w7PoMhaoN6Ln6ynH3LNERz60jRKiUq0M5ioYu2dF4ec7rBUkYp3QG6mvK0q15HMAwkCxAaWkND5FYhFxgMH7V8qtTkMAxn8+5uB5LYsInj9OUKQfsoHS7t9ppplMcTGx/HP6eR2/kDLzqUa1BzovoLA1G4HT5OvpvOHWfLFPDAPZV6V/fEruEw1o0AFpfEgG7iyPqjRrIejCCOPhHG0i7Q9RMZnjMkUUIvM5mN1Sqp/QMhD9w9WwxGCWNHK5l2U5uE/8xRevSHjqfJ7JlxGfk5WwUwsQi4hSM3iQcftc6lqw0y1VRjhwipxqHDZ4/s6Bs0u/HYSqBrh2yu0FlHzlpH7Av89av0Le0tE03L0kquzUzXZVoWccdoUm3Fku6KP7xNaPbunsCFB/ndJvJfVo+izkRDCXbbxJ37BZd/GL9Dq0wZODyUG69S56vb8A4rHKPY2rRySn6xh5VfMQDNRDtgPOpfxy+bTAMMKLY1/nioqgm3Q66Fnv2/5rtrfTDt6s9xZSYC4lavjtkjVKoFKzGcTNPLQByrgnUZpawggAhtM5wZgGyuX5t6YM3S8q95IicbmrUB52g3IcrYCNvNSoFx98B3TVdEp7PY8bSVch9JtKhI6XBJGqrnnFnUbLQHrCLAdLYLfM7S9WbXnhlJS9nTXUgVe1Exn790BxajltiK8SFxoB16fvHlF52nuGuuTXZUaNFBJd0VCc73goM9DSZzb8WhurVC8Gg2A/G9t5E++6CMiVra64Jy3h9bT0D/UMJpmPbG+2U1FGTGi89m1ilOOsv11nowiZ0rrBMIS9fKAoDo1M3yn9Fmm6jfswSRkYbAvpsp2D9TWctTzjhwOZFiL0T4O2kWpWxLMg07ZY1AlOhGcvxos+vvDe+BUrTb5j1q6+s8u6Rq5QTvkJ/3cDHgHznk9Ec9GVxhnFi09mGAewqCITu3KgqzE8BHk+hFnqCxkF5LlgPeRq2CUe3vWd2hDjZi+0UduBKihtf3CheCttZgWj0NS4FDPu93XF2qAlEHbXz7k/rweVEP4i1hjje3QYLBAXNiS15Xs7NxaJQYiZW+mbAIXGUAKBxGL6sY7CLLFSb5IG2AMFjidkQP6Lv0WiXa51s67pXPtnPdwEAg3f3HVj9zmP3ZKbowjEqVKAtFRNsiIM7HQac+igC3WKJYyBV9jvapUOqbg8lCOq//kvgXBzIUksqMyQ7kYQMg/9ndtSJJrK2KWqy6mnGYro/xEiRMkiCWGBHuv4Hjzka6Q4NPYPX+oUFTeMAEUTOuxi50L4rIFFXN+iG9p8tiS4yO+OjCxuYh6KvMzkbC1EVxmlzj1v30iVTf2R5WzAHSxT9NjeTf/lfmrh78iXu5bbT7Vn8nthqLD5h2rfacf8J9EfdXj3HHlJ0LHG440SMM6nGnIkZXTYKZojcwxR6P9zudj9hEFJzNurZA7gKRVKMgQaoYNgN8FG+yCEQCPOx8qqHnNNBz6ay7UkkkXgo97esfY2vtj1I1yHoaWjeFiHgzja/ik5A4MDqHPRyswI76N0mXEGoH02a7ZZRvTatyCqP/R9beTs3twUMX1rbyWtkkl/ge76/2F+ULNTMtI+izu05Ui69yENB/9oV0/EBB3W18tWEVGE8DJtwhnlwo64SNpPJevtUsyjr9f6nwFIjEsxMIucgCZAnjmFabRKubvQZIUb+VOdt1kQRRbkE73cuMxsAne3/6aWxcn9SahMNYJ7x2yOHkR/hY0gXuGwSjyT1+kA1tS0zPbu+QfjUYjpul7CLT7uNhT9e0U30Hu1M3e/+Q3kN5JKQ9VNRIkGRGnmF+f6zP7eM/xK8z2za+57iFfyNshSOrEMXsXrpaUkpeAvteOA7pQBFOzXQmVEipcfUsIbPXhW5cuNPRpO4nQ0G4ZJiCiBeljZWrXh2cocj2gaIvEEg8wzDzW7GE9avUxmrHXSSo4Akh1Hx0aN6dKCX9NMe9zhhYFsi4lliEuYP+RAy7CdCh3/0hSP6Tigziv1pDwzTouumoXxpHWnViwCpmxE2tjtHtFcc4d4M/rkn3vLxHtEMD932A2kNwhHzCjnMwLvPf/ufI080jHGPQPlrv3YnQA11KWh9YI4GzTSjwqoYTi42eMdZKmVZynUP9t0UWBdJ+QWBxg0Bj5+i1VbgTrP+uSrxYJEiKTK7/9XfYzoCoCywBmdbgKeE72gdbl6TQ3Osk8Djvh6hKXX5UtphbHoHYmy563teNQp6p06gYU7khM6386WEyL7PSLV5D5m/yA6uLbpqauHAiVigrIv8tW91hSU+tJkDZwEGveOH917niE8V1U2hKNvLWzfT3l5Q1W+5jNguLuxFXlzE7OzcPlmkrHTTKpn1TXNP5n1MgxXzBzTLb1HOjchm2ZI/jnqyOL8I4o7/tYHUSozHUIC5pjWScDCA9fb7P4LTfLPEv32E/agC0l6qhBrH7nnBpC/UIT1nq/F1WxXxQKa+HmktMOapfjj+0wnf3Akh5IT+/DUbRBX2pS860ZRs2C7sBTB73CS7EuUHBVyUQhqeuCgiR/F1sIX4Uil1wP5KTFIK5ZYTfdWLIQRVL50+v34/NZV0TDdlhaT+FMIqhNXupcEFTJf2SK/p6maBj0Q1y5jYbZmHNQ0o0ljv+f80xOsXGlMrvSZUBMmm1G83D/QdvzQ8X01SuqgLKu6PjzYdIVzbqiIbfUA48i2AonwWujZIuWxdqnEYTDNs5leSmqiY2KK5HqeEqpb6+p31GhAN7/ihvGW5Is1omXnh1vOHzxGpM2D/HdtTYIwNBrXdgF7MlEPlaEzi7nJ8Ou6A8bzAQz2mDn1f9ZD/n+83PKmvrJ+uCp5rB+407e8RfukMF8jkp5Koft2C9e4wNeSn55pxWQ4KGjTmZSz0jixdAy/pcomb97v9WCk3fPzmUYg+oWJj48gLGE+Hx6DQyPpD0IRdZDoa5LxmgDndD7tjGWRDphlXaVzZkK4r0kNHjjnnpgdVOkLd8NRiogP9opVTnm9g4zU4XQGIUiFt9a0uG37ANiBK+KX8TxJdc/NAX8FoDL70qKY51zZt7f2N5hnn/Udmc3z0ab3rDKMyEK1aRBUEkPi0dbYHLjwTxzS2sfH+HGzeJWV1sc+lurztND3n94E9SN3sAYsW8EySWHRfimXt2kN9wECyh/Vm8WJrMQnrjmFovo1VyGdNA+a1JL+8ohJutXrLHBtlZIx+zQIpkazDFQJ2m2HuGTPcSLY91OTPjC/qoLnD/2ojziakMsBpV4O2KDZ32fRgTzhgsOqhHPxKXr6DEEDu1NR5AxWbjQTeVV19NGQ//kE/RQOyRggM/vV8hZCvIEdyLo/1qjcrZThCn1NmkWtKrwbsbyBYQCF9Naq1CRKCFOqktrcWVgdN7YCE91sI3K6aPwjUAz+uxMEs8RXmvBr7xhM7w1fogTsG1KDn/y27baYd0mOb0oqFk5Gww9JSTIda4bRUDemRb2zeAOFML+0SFcmRBDdGVXZ2U+kkm7MDNrbRloEiOtU13uoDLTzsbmgkddGclgmWcnB5Gz7ai6WRJe3DYSkkOufhPHwn4K1cVFWgl3tI4CvYu6hiFuogrQRuUdKLtcO+lmYVu0ay2TrnVLDcvqhoff1v5NPuuq0Pq1K42jHjnR5N66Q1QiOBSvP9tKWbN/nBECe0mbcNnNafvTIy5qvovXr7OxKVYczY75XdWfZZM7Krs/u53RIwv331TuWYUpMMh0hkE+ZBxYs0zSMe/GogIt71x1JzUZIBRZoN0BaXY0AA2mfEXuoEm+8uu4/CA9jrZBVvR68lJw8kuFwEueJpamNU9tu2/47oFX76vEiB54IHuum1nRUBANQtyeCnqWqukg/4ApYWN4BOWb97l30zjCkTmi70U919V9/vfo02hcD3Rq3yGD1uJoBSQKsEZUEF3T+ddthBq8DlD7fCa1STEaQv/RYhTDRtgRrR8I5wFtetCP13YSwYYwE3aORw2QoUpx6OFuneRDjY7X+9vbzWu2948pBagHVFWUTJqXkLqOKYGsMabNnk+Vep0rkmVG7k2AWSXKXEekllSh9p3q5sGeeMVNWOHx+kSJfW77uvkWP/GSblQ+dSPn+wL6AApC83HgBYjzCiPID+yf0TZXX2lyw3GOurDlV/yKSPsZdsXj0FnTaorsk7Wfflof6U23yQ0WRmvUEGOTkW0+qteZGZZ10n/HxVcDdLcWcjmUyT7T4Yk05wNyu6sS8PWBnxvX+uN7Jb1Wk5mu6jP84TIlinGCe4cj7quT0Su/d9neDPxt/XYxlfUkRYCoOFgy2pK0k8D3shWfBrPOV/B4dyUcXh72ShhJ1fIYsu4KdJnI8oWu0jWSd81CIkARB1Ex8XJuQfMNisDKY4rw5TZk8KnxJ1q8M44gmA1w7fLroRosCLRvE6pL6OhFdVR1ytYshxOXhEh7NoCGgC0cNwAv2QJWk3IAAAA=" aria-hidden="true" alt="" title="AI-generated illustration">
+  <h1><span class="x">Xgo</span> Regex Lab</h1>
+  <p class="tag">Test regular expressions right here in your browser — highlight matches,
+  inspect capture groups, and read your pattern back in plain English.
+  Everything runs locally and offline. Nothing you type is sent anywhere.</p>
+  <div class="badges">
+    <span class="badge"><b>v1000.0</b></span>
+    <span class="badge">Local / offline</span>
+    <span class="badge">No uploads</span>
+    <span class="badge">Suggested price <b>US$19</b></span>
+  </div>
+</header>
+
+<section class="card" id="presets">
+  <h2><span class="n">01</span> Preset examples</h2>
+  <p class="sub">Tap one to load a working pattern and sample text. Edit freely afterwards.</p>
+  <div class="presets" id="presetGrid"></div>
+<figure class="xgo-diagram" aria-label="How Regex Lab works diagram"><h3>🔍 How it works — picture guide</h3><svg viewBox="0 0 640 170" role="img" aria-label="Step flow: Write pattern then Paste test text then See matches then Copy pattern"><title>Regex Lab step flow</title><text x="320" y="30" text-anchor="middle" fill="#bae6fd" font-size="17" font-weight="bold">Regex Lab: 4 easy steps</text><g><rect x="10" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="80" cy="82" r="17" fill="#7c3aed"/><text x="80" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">1</text><text x="80" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Write pattern</text></g><text x="160" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="170" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="240" cy="82" r="17" fill="#7c3aed"/><text x="240" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">2</text><text x="240" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Paste test text</text></g><text x="320" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="330" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="400" cy="82" r="17" fill="#7c3aed"/><text x="400" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">3</text><text x="400" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">See matches</text></g><text x="480" y="105" text-anchor="middle" fill="#fbbf24" font-size="26" font-weight="bold">›</text><g><rect x="490" y="55" width="140" height="86" rx="16" fill="#0b2239" stroke="#67e8f9" stroke-width="2"/><circle cx="560" cy="82" r="17" fill="#7c3aed"/><text x="560" y="89" text-anchor="middle" fill="#fff" font-size="17" font-weight="bold">4</text><text x="560" y="122" text-anchor="middle" fill="#f8fbff" font-size="14" font-weight="bold">Copy pattern</text></g></svg><figcaption>Follow steps 1 to 4 in order. Runs locally in your browser — nothing you type is sent anywhere.</figcaption></figure>
+</section>
+
+<section class="card" id="lab">
+  <h2><span class="n">02</span> Pattern &amp; test text</h2>
+  <p class="sub">Results update as you type. Pattern limit 500 characters, test text limit 20,000 characters.</p>
+
+  <label class="lbl" for="pattern">Pattern <span class="count" id="patternCount"></span></label>
+  <div class="pattern-row">
+    <span class="slash" aria-hidden="true">/</span>
+    <input type="text" id="pattern" spellcheck="false" autocomplete="off"
+      placeholder="e.g. \b\d{4}\b" aria-label="Regular expression pattern">
+    <span class="slash" aria-hidden="true">/</span>
+  </div>
+
+  <div class="flags" id="flags" role="group" aria-label="Flags"></div>
+
+  <label class="lbl" for="testText">Test text <span class="count" id="textCount"></span></label>
+  <textarea id="testText" spellcheck="false" placeholder="Paste or type the text to search…"></textarea>
+
+  <div class="btnrow">
+    <button type="button" class="btn primary" id="runBtn">▶ Run</button>
+    <button type="button" class="btn" id="copyPatternBtn">Copy pattern</button>
+    <button type="button" class="btn" id="copyResultsBtn">Copy results</button>
+    <button type="button" class="btn warnbtn" id="clearBtn">Clear all</button>
+  </div>
+
+  <div class="msg err" id="errorBox" role="alert"></div>
+  <div class="msg warn" id="warnBox" role="alert"></div>
+  <div class="msg ok" id="okBox" role="status"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="statMatches">0</div><div class="k">Matches</div></div>
+    <div class="stat"><div class="v" id="statGroups">0</div><div class="k">Groups / match</div></div>
+    <div class="stat"><div class="v" id="statChars">0</div><div class="k">Chars searched</div></div>
+    <div class="stat"><div class="v" id="statMs">0</div><div class="k">Run time (ms)</div></div>
+  </div>
+</section>
+
+<section class="card" id="matches">
+  <h2><span class="n">03</span> Highlighted matches</h2>
+  <p class="sub">Matches are highlighted in place, exactly where they occur in your text.</p>
+  <div class="out" id="highlightOut"><span class="empty">No results yet.</span></div>
+
+  <label class="lbl">Match list &amp; capture groups</label>
+  <div class="out" id="matchList" style="padding:4px 12px"><span class="empty">No matches yet.</span></div>
+</section>
+
+<section class="card" id="explain">
+  <h2><span class="n">04</span> Plain-English explanation</h2>
+  <p class="sub">Your pattern, token by token. A guide to reading it — always confirm against real examples above.</p>
+  <ul class="explain" id="explainList"></ul>
+</section>
+
+<section class="card" id="replace">
+  <h2><span class="n">05</span> Replace preview</h2>
+  <p class="sub">Use <b>$1</b>, <b>$2</b>… for capture groups, <b>$&amp;</b> for the whole match.
+  This only previews — your test text is not changed until you tap “Use as test text”.</p>
+  <label class="lbl" for="replacement">Replacement</label>
+  <input type="text" id="replacement" spellcheck="false" placeholder="e.g. [$&amp;]" value="[$&amp;]">
+  <label class="lbl">Result</label>
+  <div class="out" id="replaceOut"><span class="empty">—</span></div>
+  <div class="btnrow">
+    <button type="button" class="btn" id="copyReplaceBtn">Copy replaced text</button>
+    <button type="button" class="btn" id="useReplaceBtn">Use as test text</button>
+  </div>
+</section>
+
+<section class="card" id="snippets">
+  <h2><span class="n">06</span> Copy code snippet</h2>
+  <p class="sub">The same pattern as ready-to-paste code. Check the flags note in each snippet —
+  JavaScript and Python flag letters mostly overlap, but not perfectly.</p>
+  <div class="grid2">
+    <div>
+      <label class="lbl">JavaScript</label>
+      <pre class="code" id="jsCode"></pre>
+      <div class="btnrow"><button type="button" class="btn" id="copyJsBtn">Copy JavaScript</button></div>
+    </div>
+    <div>
+      <label class="lbl">Python</label>
+      <pre class="code" id="pyCode"></pre>
+      <div class="btnrow"><button type="button" class="btn" id="copyPyBtn">Copy Python</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="limits">
+  <h2><span class="n">07</span> Honest limits</h2>
+  <p class="sub">What this tool is, and what it is not.</p>
+  <ul class="limits">
+    <li><b>Local only.</b> Your pattern and text never leave this page. There is no server, account, or tracking, and it works offline once loaded.</li>
+    <li><b>JavaScript regex flavour.</b> Patterns run in your browser's RegExp engine. Other languages (Python, PCRE, .NET) differ in places — test again where the pattern will really run.</li>
+    <li><b>Catastrophic patterns.</b> Nested quantifiers like <b>(a+)+</b> can make a regex engine take an extremely long time on near-miss text (often called ReDoS). This lab warns about common risky shapes and caps input size, but a browser cannot interrupt a single regex run once it starts — if a pattern hangs, close the tab. Never run untrusted patterns against untrusted text in production without a timeout in a separate process.</li>
+    <li><b>Size guards.</b> Patterns over 500 characters are refused, test text is searched up to 20,000 characters, and at most 500 matches are listed.</li>
+    <li><b>Presets are starting points.</b> The email, Australian phone, date, URL and postcode presets catch common shapes; they do not prove an address, number or date is real or deliverable.</li>
+    <li><b>Explanation is a reading aid.</b> The plain-English list explains common tokens; unusual constructs are described generically. The highlighted matches are the ground truth.</li>
+    <li><b>Price.</b> Suggested price US$19. This local preview is provided as-is, without warranty.</li>
+  </ul>
+</section>
+
+<footer>Xgo Regex Lab v1000.0 · © Joel Garland / Xgo — All Rights Reserved · Runs 100% locally in your browser.</footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- Pure logic (also exercised by test.js) ---------- */
+var MAX_PATTERN = 500;
+var MAX_TEXT = 20000;
+var MAX_MATCHES = 500;
+
+var FLAG_DEFS = [
+  { flag: "g", label: "g · global (all matches)" },
+  { flag: "i", label: "i · ignore case" },
+  { flag: "m", label: "m · multiline ^ $ per line" },
+  { flag: "s", label: "s · dot matches newline" },
+  { flag: "u", label: "u · unicode" },
+  { flag: "y", label: "y · sticky (at last index)" }
+];
+
+var PRESETS = [
+  { id: "email", name: "Email address", hint: "name@example.com",
+    pattern: "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", flags: "gi",
+    text: "Contact moelzy@example.com.au or support@xgo.example for help.\nNot an email: hello@, @nowhere, plain text." },
+  { id: "phone-au", name: "Phone (AU)", hint: "04xx xxx xxx / (07) xxxx xxxx",
+    pattern: "(?:\\+61\\s?|0)(?:4\\d{2}(?:\\s?\\d{3}){2}|[2378](?:\\s?\\d{4}){2})|\\(0[2378]\\)\\s?\\d{4}\\s?\\d{4}", flags: "g",
+    text: "Call 0421 561 781, +61 421 561 781 or (07) 5448 1234.\nToo short: 0412 34. Not a phone: 12345." },
+  { id: "date", name: "Date (AU)", hint: "DD/MM/YYYY",
+    pattern: "\\b(0?[1-9]|[12]\\d|3[01])\\/(0?[1-9]|1[0-2])\\/(\\d{4})\\b", flags: "g",
+    text: "Briefing 28/12/2026, appointment 3/1/2027, deadline 31/02/2026 (shape only — Feb has no 31st)." },
+  { id: "url", name: "URL", hint: "https://…",
+    pattern: "https?:\\/\\/[^\\s<>\"')]+", flags: "gi",
+    text: "Demo: https://example.com/xgo-regex-lab and docs at http://example.org/guide.\nNo scheme here: example.com/plain" },
+  { id: "postcode", name: "Postcode (AU)", hint: "4 digits, e.g. 4573",
+    pattern: "\\b\\d{4}\\b", flags: "g",
+    text: "Coolum Beach QLD 4573, Brisbane 4000, Sydney 2000.\nYear 2026 also matches this shape — context matters." }
+];
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function sanitiseFlags(flags) {
+  var seen = {}, out = "", i, c;
+  var valid = "gimsuy";
+  flags = String(flags || "");
+  for (i = 0; i < flags.length; i++) {
+    c = flags[i];
+    if (valid.indexOf(c) !== -1 && !seen[c]) { seen[c] = true; out += c; }
+  }
+  return out;
+}
+
+/* Heuristic warning for shapes linked to catastrophic backtracking. */
+function detectRisk(pattern) {
+  var warnings = [];
+  var p = String(pattern || "");
+  if (/\((?:\?:)?[^()]*[+*][^()]*\)\s*[+*]/.test(p) || /\((?:\?:)?[^()]*[+*][^()]*\)\s*\{\d/.test(p)) {
+    warnings.push("Nested quantifier detected (a repeated group that itself contains + or *). " +
+      "On near-miss text this can take an extremely long time — catastrophic backtracking. " +
+      "Simplify the pattern or test with short text first.");
+  }
+  if (/(\.\*){2,}/.test(p) || /(\.\+){2,}/.test(p)) {
+    warnings.push("Repeated .* or .+ detected. Adjacent greedy wildcards backtrack heavily; " +
+      "consider a character class like [^x]* instead.");
+  }
+  if (p.length > 200) {
+    warnings.push("Long pattern (" + p.length + " characters). Long patterns are harder to verify — " +
+      "test each alternative separately if you can.");
+  }
+  return warnings;
+}
+
+function runRegex(pattern, flags, text) {
+  pattern = String(pattern == null ? "" : pattern);
+  text = String(text == null ? "" : text);
+  flags = sanitiseFlags(flags);
+  var result = { ok: false, error: null, matches: [], highlightedHtml: "",
+    truncatedText: false, cappedMatches: false, searchedChars: 0,
+    groupCount: 0, warnings: detectRisk(pattern), flags: flags };
+  if (pattern.length > MAX_PATTERN) {
+    result.error = "Pattern is " + pattern.length + " characters — the limit is " +
+      MAX_PATTERN + ". Shorten it and try again.";
+    return result;
+  }
+  if (text.length > MAX_TEXT) {
+    result.truncatedText = true;
+    text = text.slice(0, MAX_TEXT);
+  }
+  result.searchedChars = text.length;
+  if (pattern === "") {
+    result.ok = true;
+    result.highlightedHtml = escapeHtml(text);
+    return result;
+  }
+  var re;
+  try {
+    re = new RegExp(pattern, flags);
+  } catch (e) {
+    result.error = "Invalid pattern: " + e.message;
+    return result;
+  }
+  result.ok = true;
+  var html = "", last = 0, m, guard = 0;
+  var global = flags.indexOf("g") !== -1 || flags.indexOf("y") !== -1;
+  while ((m = re.exec(text)) !== null) {
+    guard++;
+    if (guard > MAX_MATCHES + 5) { result.cappedMatches = true; break; }
+    var groups = [];
+    for (var i = 1; i < m.length; i++) groups.push(m[i] === undefined ? null : m[i]);
+    var named = {};
+    if (m.groups) {
+      for (var k in m.groups) {
+        if (Object.prototype.hasOwnProperty.call(m.groups, k)) {
+          named[k] = m.groups[k] === undefined ? null : m.groups[k];
+        }
+      }
+    }
+    result.matches.push({ match: m[0], index: m.index, groups: groups, named: named });
+    if (groups.length > result.groupCount) result.groupCount = groups.length;
+    html += escapeHtml(text.slice(last, m.index));
+    html += "<mark>" + escapeHtml(m[0]) + "</mark>";
+    last = m.index + m[0].length;
+    if (!global) break;
+    if (m[0].length === 0) {
+      /* Zero-length match: step forward one character to avoid an infinite loop. */
+      if (re.lastIndex >= text.length) break;
+      html += escapeHtml(text[re.lastIndex]);
+      last = re.lastIndex + 1;
+      re.lastIndex = last;
+    }
+    if (result.matches.length >= MAX_MATCHES) { result.cappedMatches = true; break; }
+  }
+  html += escapeHtml(text.slice(last));
+  result.highlightedHtml = html;
+  return result;
+}
+
+function applyReplace(pattern, flags, text, replacement) {
+  pattern = String(pattern || ""); text = String(text || "");
+  if (text.length > MAX_TEXT) text = text.slice(0, MAX_TEXT);
+  if (!pattern) return { ok: true, text: text, error: null };
+  try {
+    var re = new RegExp(pattern, sanitiseFlags(flags));
+    return { ok: true, text: text.replace(re, String(replacement == null ? "" : replacement)), error: null };
+  } catch (e) {
+    return { ok: false, text: "", error: "Invalid pattern: " + e.message };
+  }
+}
+
+var ESCAPE_MEANINGS = {
+  d: "a digit (0–9)", D: "any character that is NOT a digit",
+  w: "a word character (letter, digit or underscore)",
+  W: "any character that is NOT a word character",
+  s: "a whitespace character (space, tab, newline…)",
+  S: "any character that is NOT whitespace",
+  b: "a word boundary (edge between word and non-word characters)",
+  B: "NOT a word boundary",
+  n: "a newline", r: "a carriage return", t: "a tab",
+  f: "a form feed", v: "a vertical tab", "0": "a NUL character"
+};
+
+function quantifierMeaning(q) {
+  if (q === "*") return "zero or more of the previous item (greedy)";
+  if (q === "+") return "one or more of the previous item (greedy)";
+  if (q === "?") return "zero or one of the previous item (optional)";
+  if (q === "*?") return "zero or more of the previous item (lazy — as few as possible)";
+  if (q === "+?") return "one or more of the previous item (lazy — as few as possible)";
+  if (q === "??") return "zero or one of the previous item (lazy)";
+  var m = q.match(/^\{(\d+)(,(\d*))?\}(\?)?$/);
+  if (m) {
+    var lazy = m[4] ? " (lazy)" : "";
+    if (m[2] === undefined) return "exactly " + m[1] + " of the previous item" + lazy;
+    if (m[3] === "") return m[1] + " or more of the previous item" + lazy;
+    return "between " + m[1] + " and " + m[3] + " of the previous item" + lazy;
+  }
+  return "repeat of the previous item";
+}
+
+function explainPattern(pattern) {
+  var p = String(pattern || "");
+  var out = [], i = 0, c, j, token;
+  if (!p) return [{ token: "(empty)", meaning: "No pattern yet — type one above or load a preset." }];
+  while (i < p.length) {
+    c = p[i];
+    if (c === "\\") {
+      var nxt = p[i + 1];
+      if (nxt === undefined) { out.push({ token: "\\", meaning: "a trailing backslash — incomplete escape" }); i++; }
+      else if (/[1-9]/.test(nxt)) { out.push({ token: "\\" + nxt, meaning: "backreference to capture group " + nxt }); i += 2; }
+      else if (nxt === "k" && p[i + 2] === "<") {
+        j = p.indexOf(">", i + 3);
+        token = j === -1 ? p.slice(i) : p.slice(i, j + 1);
+        out.push({ token: token, meaning: "backreference to the named group" }); i += token.length;
+      } else if (ESCAPE_MEANINGS[nxt]) { out.push({ token: "\\" + nxt, meaning: ESCAPE_MEANINGS[nxt] }); i += 2; }
+      else { out.push({ token: "\\" + nxt, meaning: "the literal character “" + nxt + "”" }); i += 2; }
+    } else if (c === "[") {
+      j = i + 1;
+      if (p[j] === "^") j++;
+      if (p[j] === "]") j++;
+      while (j < p.length && p[j] !== "]") { if (p[j] === "\\") j++; j++; }
+      token = p.slice(i, Math.min(j + 1, p.length));
+      var negated = token.charAt(1) === "^";
+      out.push({ token: token, meaning: negated
+        ? "any single character NOT in the set " + token.slice(2, -1)
+        : "any single character in the set " + token.slice(1, -1) });
+      i += token.length;
+    } else if (c === "(") {
+      if (p.slice(i, i + 3) === "(?:") { out.push({ token: "(?:", meaning: "start of a non-capturing group (groups without saving)" }); i += 3; }
+      else if (p.slice(i, i + 3) === "(?=") { out.push({ token: "(?=", meaning: "start of a positive lookahead (what follows must match, but is not consumed)" }); i += 3; }
+      else if (p.slice(i, i + 3) === "(?!") { out.push({ token: "(?!", meaning: "start of a negative lookahead (what follows must NOT match)" }); i += 3; }
+      else if (p.slice(i, i + 4) === "(?<=") { out.push({ token: "(?<=", meaning: "start of a positive lookbehind (what precedes must match)" }); i += 4; }
+      else if (p.slice(i, i + 4) === "(?<!") { out.push({ token: "(?<!", meaning: "start of a negative lookbehind (what precedes must NOT match)" }); i += 4; }
+      else if (p.slice(i, i + 3) === "(?<") {
+        j = p.indexOf(">", i + 3);
+        token = j === -1 ? p.slice(i) : p.slice(i, j + 1);
+        out.push({ token: token, meaning: "start of a named capture group “" + token.slice(3, -1) + "”" });
+        i += token.length;
+      } else { out.push({ token: "(", meaning: "start of a capture group (saved for $1, $2…)" }); i++; }
+    } else if (c === ")") { out.push({ token: ")", meaning: "end of the group" }); i++; }
+    else if (c === "^") { out.push({ token: "^", meaning: "start of the text (or start of a line with the m flag)" }); i++; }
+    else if (c === "$") { out.push({ token: "$", meaning: "end of the text (or end of a line with the m flag)" }); i++; }
+    else if (c === ".") { out.push({ token: ".", meaning: "any single character except a newline (any character at all with the s flag)" }); i++; }
+    else if (c === "|") { out.push({ token: "|", meaning: "OR — match the part before this, or the part after it" }); i++; }
+    else if (c === "*" || c === "+" || c === "?") {
+      token = c;
+      if (p[i + 1] === "?") token += "?";
+      out.push({ token: token, meaning: quantifierMeaning(token) });
+      i += token.length;
+    } else if (c === "{") {
+      var mm = p.slice(i).match(/^\{\d+(,\d*)?\}\??/);
+      if (mm) { out.push({ token: mm[0], meaning: quantifierMeaning(mm[0]) }); i += mm[0].length; }
+      else { out.push({ token: "{", meaning: "the literal character “{”" }); i++; }
+    } else {
+      /* Gather a run of plain literal characters into one readable token. */
+      j = i;
+      while (j < p.length && "\\[]()^$.|*+?{}".indexOf(p[j]) === -1) j++;
+      token = p.slice(i, j);
+      out.push({ token: token, meaning: token.length === 1
+        ? "the literal character “" + token + "”"
+        : "the literal text “" + token + "”" });
+      i = j;
+    }
+  }
+  return out;
+}
+
+function jsSnippet(pattern, flags) {
+  var f = sanitiseFlags(flags);
+  var body = String(pattern || "").replace(/\//g, "\\/");
+  return "const pattern = /" + body + "/" + f + ";\n" +
+    "const text = \"your text here\";\n" +
+    "const matches = [...text.matchAll(pattern)];\n" +
+    "// Note: matchAll needs the g flag. Each match has [0], .index and groups.";
+}
+
+function pySnippet(pattern, flags) {
+  var f = sanitiseFlags(flags);
+  var pyFlags = [];
+  if (f.indexOf("i") !== -1) pyFlags.push("re.IGNORECASE");
+  if (f.indexOf("m") !== -1) pyFlags.push("re.MULTILINE");
+  if (f.indexOf("s") !== -1) pyFlags.push("re.DOTALL");
+  var flagArg = pyFlags.length ? ", " + pyFlags.join(" | ") : "";
+  var esc = String(pattern || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return "import re\n\n" +
+    "pattern = re.compile(r\"" + String(pattern || "").replace(/"/g, '\\"') + "\"" + flagArg + ")\n" +
+    "text = \"your text here\"\n" +
+    "matches = list(pattern.finditer(text))\n" +
+    "# Escaped form if you prefer a normal string: \"" + esc + "\"\n" +
+    "# Note: g/y/u flags have no direct Python equivalent; finditer finds all matches.";
+}
+
+function resultsText(result) {
+  if (!result || !result.ok) return "No results (pattern error).";
+  if (!result.matches.length) return "No matches.";
+  return result.matches.map(function (m, idx) {
+    var line = (idx + 1) + ". \"" + m.match + "\" at index " + m.index;
+    if (m.groups.length) {
+      line += "  groups: " + m.groups.map(function (g, gi) {
+        return "$" + (gi + 1) + "=" + (g === null ? "(none)" : "\"" + g + "\"");
+      }).join(", ");
+    }
+    return line;
+  }).join("\n");
+}
+
+/* ---------- Browser UI ---------- */
+if (typeof document !== "undefined") {
+  var $ = function (id) { return document.getElementById(id); };
+  var patternEl = $("pattern"), textEl = $("testText"), replaceEl = $("replacement");
+  var lastResult = null, lastReplace = "";
+
+  /* Flags */
+  var flagsBox = $("flags");
+  FLAG_DEFS.forEach(function (def) {
+    var label = document.createElement("label");
+    label.className = "flag";
+    var box = document.createElement("input");
+    box.type = "checkbox"; box.value = def.flag; box.id = "flag-" + def.flag;
+    box.addEventListener("change", update);
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(def.label));
+    flagsBox.appendChild(label);
+  });
+  function currentFlags() {
+    var out = "";
+    FLAG_DEFS.forEach(function (def) { if ($("flag-" + def.flag).checked) out += def.flag; });
+    return out;
+  }
+  function setFlags(flags) {
+    FLAG_DEFS.forEach(function (def) {
+      var box = $("flag-" + def.flag);
+      box.checked = flags.indexOf(def.flag) !== -1;
+      box.parentNode.classList.toggle("on", box.checked);
+    });
+  }
+
+  /* Presets */
+  var grid = $("presetGrid");
+  PRESETS.forEach(function (preset) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "preset"; b.dataset.preset = preset.id;
+    var name = document.createElement("b"); name.textContent = preset.name;
+    var hint = document.createElement("span"); hint.textContent = preset.hint;
+    b.appendChild(name); b.appendChild(hint);
+    b.addEventListener("click", function () {
+      patternEl.value = preset.pattern;
+      textEl.value = preset.text;
+      setFlags(preset.flags);
+      var all = grid.querySelectorAll(".preset");
+      for (var i = 0; i < all.length; i++) all[i].classList.toggle("active", all[i] === b);
+      update();
+      document.getElementById("lab").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    grid.appendChild(b);
+  });
+
+  function showMsg(id, text) {
+    var el = $(id);
+    el.textContent = text || "";
+    el.classList.toggle("show", !!text);
+  }
+  var okTimer = null;
+  function flashOk(text) {
+    showMsg("okBox", text);
+    if (okTimer) clearTimeout(okTimer);
+    okTimer = setTimeout(function () { showMsg("okBox", ""); }, 2600);
+  }
+
+  function copyText(text, what) {
+    function done() { flashOk(what + " copied to clipboard."); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { flashOk("Copy failed — select and copy manually."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  function renderMatches(result) {
+    var box = $("matchList");
+    if (!result.ok) { box.innerHTML = "<span class=\"empty\">Fix the pattern error above to see matches.</span>"; return; }
+    if (!result.matches.length) { box.innerHTML = "<span class=\"empty\">No matches in the test text.</span>"; return; }
+    var rows = result.matches.map(function (m, idx) {
+      var groupHtml = "";
+      if (m.groups.length) {
+        groupHtml = "<div class=\"groups\">" + m.groups.map(function (g, gi) {
+          return "<b>$" + (gi + 1) + "</b> " + (g === null ? "(did not participate)" : escapeHtml(JSON.stringify(g)));
+        }).join(" &nbsp;·&nbsp; ") + "</div>";
+      }
+      var namedKeys = Object.keys(m.named || {});
+      if (namedKeys.length) {
+        groupHtml += "<div class=\"groups\">" + namedKeys.map(function (k) {
+          return "<b>" + escapeHtml(k) + "</b> " +
+            (m.named[k] === null ? "(did not participate)" : escapeHtml(JSON.stringify(m.named[k])));
+        }).join(" &nbsp;·&nbsp; ") + "</div>";
+      }
+      return "<tr><td class=\"idx\">" + (idx + 1) + "</td><td>" +
+        escapeHtml(JSON.stringify(m.match)) + groupHtml +
+        "</td><td>" + m.index + "</td><td>" + m.match.length + "</td></tr>";
+    }).join("");
+    box.innerHTML = "<table><thead><tr><th>#</th><th>Match &amp; groups</th><th>Index</th><th>Length</th></tr></thead><tbody>" +
+      rows + "</tbody></table>";
+  }
+
+  function update() {
+    setFlags(currentFlags());
+    $("patternCount").textContent = patternEl.value.length + " / " + MAX_PATTERN;
+    $("textCount").textContent = textEl.value.length + " / " + MAX_TEXT;
+    var started = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    var result = runRegex(patternEl.value, currentFlags(), textEl.value);
+    var elapsed = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - started;
+    lastResult = result;
+
+    showMsg("errorBox", result.error || "");
+    var warnings = result.warnings.slice();
+    if (result.truncatedText) warnings.push("Test text is longer than " + MAX_TEXT + " characters — only the first " + MAX_TEXT + " were searched.");
+    if (result.cappedMatches) warnings.push("Match list capped at " + MAX_MATCHES + " matches.");
+    if (result.ok && patternEl.value && currentFlags().indexOf("g") === -1 && currentFlags().indexOf("y") === -1) {
+      warnings.push("The g flag is off, so only the first match is shown. Turn on g for all matches.");
+    }
+    showMsg("warnBox", warnings.join(" "));
+
+    $("statMatches").textContent = result.matches.length;
+    $("statGroups").textContent = result.groupCount;
+    $("statChars").textContent = result.searchedChars;
+    $("statMs").textContent = Math.round(elapsed * 10) / 10;
+
+    $("highlightOut").innerHTML = !result.ok
+      ? "<span class=\"empty\">Fix the pattern error above.</span>"
+      : (result.highlightedHtml || "<span class=\"empty\">Add test text above.</span>");
+    renderMatches(result);
+
+    var explain = explainPattern(patternEl.value);
+    $("explainList").innerHTML = explain.map(function (item) {
+      return "<li><span class=\"tok\">" + escapeHtml(item.token) + "</span>" +
+        "<span class=\"mean\">" + escapeHtml(item.meaning) + "</span></li>";
+    }).join("");
+
+    var rep = applyReplace(patternEl.value, currentFlags(), textEl.value, replaceEl.value);
+    lastReplace = rep.ok ? rep.text : "";
+    $("replaceOut").innerHTML = rep.ok
+      ? (escapeHtml(rep.text) || "<span class=\"empty\">—</span>")
+      : "<span class=\"empty\">Fix the pattern error above.</span>";
+
+    $("jsCode").textContent = jsSnippet(patternEl.value, currentFlags());
+    $("pyCode").textContent = pySnippet(patternEl.value, currentFlags());
+  }
+
+  patternEl.addEventListener("input", update);
+  textEl.addEventListener("input", update);
+  replaceEl.addEventListener("input", update);
+  $("runBtn").addEventListener("click", function () { update(); flashOk("Ran pattern — " + (lastResult ? lastResult.matches.length : 0) + " match(es)."); });
+  $("copyPatternBtn").addEventListener("click", function () {
+    copyText("/" + patternEl.value + "/" + currentFlags(), "Pattern");
+  });
+  $("copyResultsBtn").addEventListener("click", function () { copyText(resultsText(lastResult), "Results"); });
+  $("copyReplaceBtn").addEventListener("click", function () { copyText(lastReplace, "Replaced text"); });
+  $("useReplaceBtn").addEventListener("click", function () {
+    textEl.value = lastReplace; update(); flashOk("Replaced text is now the test text.");
+  });
+  $("copyJsBtn").addEventListener("click", function () { copyText(jsSnippet(patternEl.value, currentFlags()), "JavaScript snippet"); });
+  $("copyPyBtn").addEventListener("click", function () { copyText(pySnippet(patternEl.value, currentFlags()), "Python snippet"); });
+  $("clearBtn").addEventListener("click", function () {
+    patternEl.value = ""; textEl.value = ""; replaceEl.value = "[$&]";
+    setFlags("g");
+    var all = grid.querySelectorAll(".preset");
+    for (var i = 0; i < all.length; i++) all[i].classList.remove("active");
+    update(); flashOk("Cleared.");
+  });
+
+  /* Rail navigation */
+  var railButtons = document.querySelectorAll(".rail button[data-go]");
+  railButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      railButtons.forEach(function (b) { b.classList.toggle("active", b === btn); });
+      document.getElementById(btn.dataset.go).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  $("railTop").addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  /* Start with the email preset loaded so the lab works immediately. */
+  patternEl.value = PRESETS[0].pattern;
+  textEl.value = PRESETS[0].text;
+  setFlags(PRESETS[0].flags);
+  grid.querySelector("[data-preset=\"email\"]").classList.add("active");
+  update();
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    MAX_PATTERN: MAX_PATTERN, MAX_TEXT: MAX_TEXT, MAX_MATCHES: MAX_MATCHES,
+    FLAG_DEFS: FLAG_DEFS, PRESETS: PRESETS, escapeHtml: escapeHtml,
+    sanitiseFlags: sanitiseFlags, detectRisk: detectRisk, runRegex: runRegex,
+    applyReplace: applyReplace, explainPattern: explainPattern,
+    quantifierMeaning: quantifierMeaning, jsSnippet: jsSnippet,
+    pySnippet: pySnippet, resultsText: resultsText
+  };
+}
+</script>
+</body>
+</html>

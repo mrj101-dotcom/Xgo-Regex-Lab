@@ -1,0 +1,90 @@
+# Xgo Regex Lab v1000.0
+
+Test regular expressions locally in your browser — highlight matches, inspect
+capture groups, and read your pattern back in plain English.
+
+**Suggested price: US$19.** This is a local preview build; nothing is published
+or sold from this folder until moelzy approves it.
+
+## What it does
+
+- Type a pattern, toggle flags (`g i m s u y`), and paste test text — results
+  update as you type.
+- Matches are highlighted in place, and listed with their index, length,
+  numbered capture groups (`$1`, `$2`…) and named groups.
+- A plain-English explainer walks the pattern token by token (`\d`, `+`,
+  `[...]`, `(?:…)`, lookaheads, quantifiers like `{2,4}`, and more).
+- Preset examples: email address, Australian phone number, Australian date
+  (DD/MM/YYYY), URL, and Australian postcode — each with sample text.
+- Replace preview with `$1` / `$&` support, plus copy buttons for the pattern,
+  the results, the replaced text, and ready-to-paste JavaScript and Python
+  code snippets.
+- Friendly error handling for invalid patterns, with the browser's own error
+  message shown.
+- Safety guards: patterns are capped at 500 characters, test text is searched
+  up to 20,000 characters, at most 500 matches are listed, and common
+  catastrophic-backtracking shapes (for example `(a+)+`) trigger a warning.
+
+## Run it
+
+Open `index.html` in any modern browser. No build step, no server, no
+dependencies. It works fully offline once loaded.
+
+## Honest limits
+
+- **Local only.** Your pattern and text never leave the page. No network
+  requests, no uploads, no tracking, no account.
+- **JavaScript regex flavour.** Patterns run in the browser's RegExp engine.
+  Python, PCRE and .NET differ in places, so re-test a pattern where it will
+  really run. The Python snippet maps the common flags and notes the rest.
+- **Catastrophic patterns.** Nested quantifiers can make a regex engine take
+  an extremely long time on near-miss text (ReDoS). This lab warns about
+  common risky shapes and caps input size, but a browser cannot interrupt a
+  single regex run once it starts — if a pattern hangs, close the tab. Never
+  run untrusted patterns against untrusted text in production without a
+  timeout in a separate process.
+- **Presets are starting points.** They catch common shapes; they do not prove
+  an email, phone number, date or postcode is real or deliverable. The date
+  preset checks shape, not calendar validity (31/02 matches the shape).
+- **The explainer is a reading aid.** Common tokens are explained; unusual
+  constructs get a generic description. The highlighted matches are the
+  ground truth.
+
+## Tests
+
+```sh
+node test.js
+```
+
+Runs 80+ checks against the real logic extracted from `index.html` (presets,
+matching, groups, highlighting, escaping, explainer, risk warnings, guards,
+snippets, replace) plus file and copy checks. Exits non-zero on any failure.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole app — one self-contained file |
+| `icon.webp` | Realistic app icon (AI-generated illustration), also embedded in `index.html` |
+| `test.js` | Node test suite (no dependencies) |
+| `README.md` | This file |
+| `LICENSE` | All Rights Reserved — Joel Garland / Xgo |
+| `CODEOWNERS` | Review ownership |
+| `CONTRIBUTING.md` | Ask-first, PR-only contribution rules |
+| `BRANCH-PROTECTION.md` | Branch protection settings to apply |
+| `CODE_OF_CONDUCT.md` | Community expectations |
+
+## Licence
+
+© Joel Garland / Xgo — All Rights Reserved. See `LICENSE`. Please ask first
+before copying, modifying or redistributing any part of this project.
+
+## Icon and picture guide
+
+- Realistic icon: `icon.webp` (AI-generated illustration), embedded in
+  `index.html` as the favicon and a large transparent 3D watermark behind
+  the header writing — no external image requests.
+- A labelled "How it works — picture guide" diagram in the app shows the
+  4 main steps with numbered boxes and arrows.
+- SpaceX-Watch style pass: spacey nebula 3D rail buttons and a smaller,
+  clearer font (15.5px / 15px on small screens), with reduced-motion support.
