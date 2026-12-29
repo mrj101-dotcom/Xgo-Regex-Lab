@@ -230,21 +230,21 @@ check("text input live-updates", html.includes('textEl.addEventListener("input",
 check("viewport meta for phone-first", html.includes('name="viewport"'));
 check("dark terminal background", html.includes("--bg:#070b0a"));
 check("phone breakpoint present", html.includes("@media(max-width:380px)"));
-check("suggested US$19 shown", html.includes("US$19"));
+check("suggested A$20/month shown", html.includes("A$20/month"));
 check("honest limits section present", html.includes("Honest limits"));
 check("catastrophic pattern note present", /Catastrophic patterns/.test(html) && /ReDoS/.test(html));
 check("local/offline claim present", /runs locally|Local \/ offline/i.test(html));
 check("no external scripts", !/<script[^>]+src=/.test(html));
 check("no external stylesheets", !/<link[^>]+stylesheet/.test(html));
 check("no fetch/XHR network calls", !/fetch\(|XMLHttpRequest|WebSocket/.test(html));
-check("no external URLs in page chrome", !/(src|href)="https?:/.test(html));
+check("no external URLs in page chrome except Stripe/PayPal subscription links", !/(src|href)="https?:/.test(html.replace(/href="https:\/\/(?:buy\.stripe\.com|checkout\.stripe\.com|www\.paypal\.com)\/[^"]+"/g, 'href=""')));
 check("copyright footer present", html.includes("Joel Garland / Xgo"));
 check("all 6 flags defined", app.FLAG_DEFS.length === 6 &&
   app.FLAG_DEFS.map(f => f.flag).join("") === "gimsuy");
 
 /* ---------- Docs ---------- */
 check("README names version", readme.includes("v1000.0"));
-check("README shows US$19", readme.includes("US$19"));
+check("README shows A$20/month", readme.includes("A$20/month"));
 check("README honest limits", /Honest limits/.test(readme) && /ReDoS/.test(readme));
 check("README test command", readme.includes("node test.js"));
 check("LICENSE All Rights Reserved", license.includes("All Rights Reserved"));
