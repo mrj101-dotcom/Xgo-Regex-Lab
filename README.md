@@ -3,7 +3,7 @@
 Test regular expressions locally in your browser — highlight matches, inspect
 capture groups, and read your pattern back in plain English.
 
-**Suggested price: US$19.** This is a local preview build; nothing is published
+**Subscription: A$20/month.** This is a local preview build; nothing is published
 or sold from this folder until moelzy approves it.
 
 ## What it does
@@ -74,6 +74,8 @@ snippets, replace) plus file and copy checks. Exits non-zero on any failure.
 | `BRANCH-PROTECTION.md` | Branch protection settings to apply |
 | `CODE_OF_CONDUCT.md` | Community expectations |
 
+Also included in this package: `.editorconfig` · `.gitattributes` · `.github` · `.gitignore` · `404.html` · `CHANGELOG.md` · `PRIVACY.md` · `SECURITY.md` · `SUPPORT.md` — support, privacy, security, licence and GitHub permission files where shown. Ask first / pull request only / only moelzy merges; never send passwords, card details or codes.
+
 ## Licence
 
 © Joel Garland / Xgo — All Rights Reserved. See `LICENSE`. Please ask first
@@ -88,3 +90,33 @@ before copying, modifying or redistributing any part of this project.
   4 main steps with numbered boxes and arrows.
 - SpaceX-Watch style pass: spacey nebula 3D rail buttons and a smaller,
   clearer font (15.5px / 15px on small screens), with reduced-motion support.
+
+## 👑 Subscribe — A$20/month (Stripe or PayPal, subscription only)
+
+- **Subscribe with Stripe — A$20/month:** live now — [subscribe safely on Stripe](https://buy.stripe.com/7sY14nbvdgUp8IebJM33W00) (pay only on Stripe checkout).
+- **Subscribe with PayPal — A$20/month:** checkout being set up by the owner (not live yet, no payment taken here).
+- Subscription only — no one-off purchase. Software package + app included; cancel any time with Stripe (or PayPal once live).
+- Pay only on Stripe or PayPal checkout — never by bank transfer, gift card or code. No card details are entered in this app.
+- PayPal subscription checkout is still being set up by the owner; the Stripe link above is the live checkout. Owner bank/tax setup stays inside Stripe/PayPal only — never in chat or this repo.
+
+
+
+## Permission and merging
+
+Ask first before using, copying or changing this package. Changes are pull-request only, need moelzy's approval, and only moelzy merges. All Rights Reserved — see LICENSE. This is an original Xgo demo/starter package with honest limits; it does not claim live services, real money handling or results it cannot prove. Buy/support via the Stripe link in the app where shown.
+
+## Add to your phone Home Screen
+
+Open this package's `index.html` in your phone browser, then use **Add to Home Screen** (iPhone Safari: Share button; Android Chrome: browser menu) to keep an Xgo shortcut with the rest of your apps. This is a browser shortcut, not an App Store or Google Play install: it opens the same page, needs the file or hosted page to stay where it is, and does not change the honest demo/starter limits above. It never asks for your password, card details or one-time codes.
+
+
+## Support
+
+See `SUPPORT.md` for how to get help, the honest demo/starter limits, and the permission-only contribution rules (ask first, pull request only, only moelzy merges).
+
+See `PRIVACY.md` for what stays on your device, the external checkout/link rules, and the honest demo/starter limits (ask first, pull request only, only moelzy merges).
+
+
+## Package picture
+
+Xgo Regex Lab uses the Xgo realistic professional v4 picture (deep navy/gold, adult presentation, no cartoon/kid look), embedded as the hero/guide picture in `index.html`. Image: AI-generated realistic picture — not a photograph. Honest limits: Demo / starter limits apply — see package page.
