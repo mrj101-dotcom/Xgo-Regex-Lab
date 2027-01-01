@@ -76,7 +76,7 @@ check("phone preset matches 04 mobile",
 check("phone preset matches +61 mobile",
   app.runRegex(byId("phone-au").pattern, "g", "+61 400 123 456").matches.length === 1);
 check("phone preset matches (07) landline",
-  app.runRegex(byId("phone-au").pattern, "g", "(07) 5448 1234").matches.length === 1);
+  app.runRegex(byId("phone-au").pattern, "g", "(07) 5550 1234").matches.length === 1);
 check("date preset captures day/month/year",
   JSON.stringify(app.runRegex(byId("date").pattern, "g", "28/12/2026").matches[0].groups) === '["28","12","2026"]');
 check("postcode preset ignores 3 digits",
@@ -271,3 +271,6 @@ check("style: smaller clearer font 15.5px", html.includes("font-size:15.5px"));
 console.log("\n" + passed + " passed, " + failed + " failed, " + (passed + failed) + " total");
 if (failed) { console.log("Failures:\n- " + failures.join("\n- ")); process.exit(1); }
 console.log("All Xgo Regex Lab checks passed.");
+
+// regression: sample phone numbers must stay in the ACMA fictional range (0491 570 xxx / 5550 landline), never a real person's number
+{const _pdFs=require('fs');const _pd=_pdFs.readFileSync(__dirname+'/index.html','utf8');const _mobiles=_pd.match(/\b04\d{2} \d{3} \d{3}\b/g)||[];if(_mobiles.some(n=>!n.startsWith('0491 570')))throw new Error('sample mobile outside fictional range');}
